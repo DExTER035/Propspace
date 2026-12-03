@@ -10,6 +10,7 @@ import { Badge } from '../../components/ui/Badge';
 export interface ProtectedRouteProps {
   allowedRoles?: UserRole[];
   requireVerifiedOwner?: boolean;
+  allowDemoGuest?: boolean;
   onRedirectLogin: () => void;
   onRedirectHome: () => void;
   children: React.ReactNode;
@@ -18,11 +19,12 @@ export interface ProtectedRouteProps {
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   allowedRoles,
   requireVerifiedOwner = false,
+  allowDemoGuest = false,
   onRedirectLogin,
   onRedirectHome,
   children,
 }) => {
-  const { user, profile, isAuthChecking } = useAuth();
+  const { user, profile, isDemoGuest, isAuthChecking } = useAuth();
 
   // Never flash protected content before session check finishes
   if (isAuthChecking) {
@@ -34,6 +36,11 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
         </div>
       </Container>
     );
+  }
+
+  // Allow Demo Guest ONLY on explicitly permitted Seeker preview routes (never Owner/Admin)
+  if (!user && isDemoGuest && allowDemoGuest && !allowedRoles && !requireVerifiedOwner) {
+    return <>{children}</>;
   }
 
   // 1. Require authenticated Supabase user

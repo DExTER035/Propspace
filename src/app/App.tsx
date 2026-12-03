@@ -277,6 +277,7 @@ export const App: React.FC = () => {
 
           {activeTab === 'roommates' && (
             <ProtectedRoute
+              allowDemoGuest
               onRedirectLogin={() => handleNavigate('login')}
               onRedirectHome={() => handleNavigate('home')}
             >
@@ -300,6 +301,7 @@ export const App: React.FC = () => {
 
           {activeTab === 'messages' && (
             <ProtectedRoute
+              allowDemoGuest
               onRedirectLogin={() => handleNavigate('login')}
               onRedirectHome={() => handleNavigate('home')}
             >
@@ -322,11 +324,13 @@ export const App: React.FC = () => {
 
           {activeTab === 'profile' && (
             <ProtectedRoute
+              allowDemoGuest
               onRedirectLogin={() => handleNavigate('login')}
               onRedirectHome={() => handleNavigate('home')}
             >
               <ProfilePage
                 onNavigateHome={() => handleNavigate('home')}
+                onNavigateLogin={() => handleNavigate('login')}
                 onNavigateAdmin={() => handleNavigate('admin')}
               />
             </ProtectedRoute>

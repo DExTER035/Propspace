@@ -4,14 +4,18 @@ import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { UserProfile } from '../../types/auth';
 import { fetchOrSyncProfile, signOutUser } from './authService';
 
+const DEMO_GUEST_STORAGE_KEY = 'propspace_demo_guest';
+
 export interface AuthContextValue {
   session: Session | null;
   user: User | null;
   profile: UserProfile | null;
+  isDemoGuest: boolean;
   isAuthChecking: boolean;
   isPasswordRecovery: boolean;
   profileError: string | null;
   refreshProfile: () => Promise<void>;
+  enterDemoGuest: () => void;
   signOut: () => Promise<void>;
   clearPasswordRecovery: () => void;
 }
@@ -22,6 +26,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [isDemoGuest, setIsDemoGuest] = useState<boolean>(() => {
+    return localStorage.getItem(DEMO_GUEST_STORAGE_KEY) === 'true';
+  });
   const [isAuthChecking, setIsAuthChecking] = useState<boolean>(true);
   const [isPasswordRecovery, setIsPasswordRecovery] = useState<boolean>(false);
   const [profileError, setProfileError] = useState<string | null>(null);
@@ -65,6 +72,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setUser(currentSession?.user ?? null);
 
         if (currentSession?.user) {
+          setIsDemoGuest(false);
+          localStorage.removeItem(DEMO_GUEST_STORAGE_KEY);
           await syncUserProfile(currentSession.user);
         }
       } finally {
@@ -89,6 +98,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUser(nextSession?.user ?? null);
 
       if (nextSession?.user) {
+        setIsDemoGuest(false);
+        localStorage.removeItem(DEMO_GUEST_STORAGE_KEY);
         await syncUserProfile(nextSession.user);
       } else {
         setProfile(null);
@@ -104,13 +115,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, [syncUserProfile]);
 
+  const enterDemoGuest = useCallback(() => {
+    setIsDemoGuest(true);
+    localStorage.setItem(DEMO_GUEST_STORAGE_KEY, 'true');
+  }, []);
+
   const signOut = useCallback(async () => {
-    await signOutUser();
+    if (isDemoGuest) {
+      setIsDemoGuest(false);
+      localStorage.removeItem(DEMO_GUEST_STORAGE_KEY);
+    }
+    if (session || user) {
+      await signOutUser();
+    }
     setSession(null);
     setUser(null);
     setProfile(null);
     setIsPasswordRecovery(false);
-  }, []);
+  }, [isDemoGuest, session, user]);
 
   const clearPasswordRecovery = useCallback(() => {
     setIsPasswordRecovery(false);
@@ -122,10 +144,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         session,
         user,
         profile,
+        isDemoGuest,
         isAuthChecking,
         isPasswordRecovery,
         profileError,
         refreshProfile,
+        enterDemoGuest,
         signOut,
         clearPasswordRecovery,
       }}

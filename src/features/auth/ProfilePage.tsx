@@ -19,14 +19,16 @@ import { Badge } from '../../components/ui/Badge';
 
 export interface ProfilePageProps {
   onNavigateHome: () => void;
+  onNavigateLogin?: () => void;
   onNavigateAdmin?: () => void;
 }
 
 export const ProfilePage: React.FC<ProfilePageProps> = ({
   onNavigateHome,
+  onNavigateLogin,
   onNavigateAdmin,
 }) => {
-  const { user, profile, profileError, refreshProfile, signOut } = useAuth();
+  const { user, profile, isDemoGuest, profileError, refreshProfile, signOut } = useAuth();
 
   const [fullName, setFullName] = useState(profile?.full_name || '');
   const [phone, setPhone] = useState(profile?.phone || '');
@@ -40,6 +42,50 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
       setPhone(profile.phone || '');
     }
   }, [profile]);
+
+  if (!user && isDemoGuest) {
+    return (
+      <Container size="sm" className="py-12">
+        <Card className="p-6 sm:p-8 space-y-5 border-slate-200 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-amber-700 border border-amber-200">
+            <UserIcon className="h-6 w-6" />
+          </div>
+          <div className="flex justify-center">
+            <Badge variant="warning">Demo Guest (Local Preview)</Badge>
+          </div>
+          <h1 className="text-2xl font-extrabold text-navy-900">Demo Guest Session</h1>
+          <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto">
+            You are previewing PropSpace as a Demo Guest. No database profile or Supabase Auth UUID is created for guest mode, and Owner/Admin actions remain restricted.
+          </p>
+          <div className="flex flex-col sm:flex-row justify-center gap-3 pt-2">
+            {onNavigateLogin && (
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={async () => {
+                  await signOut();
+                  onNavigateLogin();
+                }}
+              >
+                Sign In / Create Real Account
+              </Button>
+            )}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={async () => {
+                await signOut();
+                onNavigateHome();
+              }}
+              leftIcon={<LogOut className="h-4 w-4 text-rose-600" />}
+            >
+              Exit Demo Guest
+            </Button>
+          </div>
+        </Card>
+      </Container>
+    );
+  }
 
   if (!user) return null;
 

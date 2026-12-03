@@ -34,7 +34,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
   onNavigate,
   noticeMessage,
 }) => {
-  const { user, isPasswordRecovery, clearPasswordRecovery } = useAuth();
+  const { user, isDemoGuest, enterDemoGuest, isPasswordRecovery, clearPasswordRecovery } = useAuth();
 
   const [view, setView] = useState<AuthModalView>(initialView);
   const [fullName, setFullName] = useState('');
@@ -56,12 +56,12 @@ export const AuthPage: React.FC<AuthPageProps> = ({
     setSuccessMessage(null);
   }, [initialView, isPasswordRecovery]);
 
-  // Redirect already authenticated users away from login/register unless resetting password
+  // Redirect already authenticated users or active demo guests away from login/register unless resetting password
   useEffect(() => {
-    if (user && !isPasswordRecovery && (view === 'login' || view === 'register')) {
+    if ((user || isDemoGuest) && !isPasswordRecovery && (view === 'login' || view === 'register')) {
       onNavigate('profile');
     }
-  }, [user, isPasswordRecovery, view, onNavigate]);
+  }, [user, isDemoGuest, isPasswordRecovery, view, onNavigate]);
 
   const switchView = (next: AuthModalView) => {
     setError(null);
@@ -169,6 +169,11 @@ export const AuthPage: React.FC<AuthPageProps> = ({
     if (res.error) {
       setError(res.error);
     }
+  };
+
+  const handleDemoGuest = () => {
+    enterDemoGuest();
+    onNavigate('home');
   };
 
   return (
@@ -421,6 +426,19 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                 <span>Continue with Google</span>
               </span>
             </Button>
+
+            <Button
+              type="button"
+              variant="secondary"
+              fullWidth
+              disabled={isSubmitting}
+              onClick={handleDemoGuest}
+            >
+              Continue as Demo Guest (Preview)
+            </Button>
+            <p className="text-[11px] text-center text-slate-400">
+              Demo Guest lets you preview Seeker screens locally without a Google or verified account.
+            </p>
           </>
         )}
 
