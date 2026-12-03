@@ -12,8 +12,10 @@ import {
   LayoutDashboard,
   Layers,
   ArrowLeftRight,
+  LogIn,
 } from 'lucide-react';
 import { AppMode, NavigationTab, NavItem } from '../../types/navigation';
+import { useAuth } from '../../features/auth/AuthContext';
 import { Container } from '../ui/Container';
 import { Button } from '../ui/Button';
 
@@ -35,13 +37,20 @@ export const Header: React.FC<HeaderProps> = ({
   hasOwnerRole,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { user, profile, isAuthChecking } = useAuth();
+
+  const isAdmin = profile?.account_type === 'ADMIN';
+  const canUseOwnerMode =
+    hasOwnerRole ||
+    isAdmin ||
+    (profile?.account_type === 'OWNER' && profile?.verification_status === 'VERIFIED');
 
   // Seeker Mode Navigation items
   const seekerNavItems: NavItem[] = [
     { id: 'home', label: 'Home', href: '#/home' },
     { id: 'explore', label: 'Explore', href: '#/explore' },
     { id: 'roommates', label: 'Roommates', href: '#/roommates' },
-    { id: 'messages', label: 'Messages', href: '#/messages', badge: 2 },
+    { id: 'messages', label: 'Messages', href: '#/messages', badge: user ? 2 : undefined },
     { id: 'profile', label: 'Profile', href: '#/profile' },
   ];
 
@@ -161,17 +170,43 @@ export const Header: React.FC<HeaderProps> = ({
             })}
           </nav>
 
-          {/* Right Action / Mode Switcher */}
-          <div className="hidden sm:flex items-center gap-3">
+          {/* Right Action / Auth & Mode Switcher */}
+          <div className="hidden sm:flex items-center gap-2.5">
+            {isAdmin && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => handleTabClick('admin')}
+                leftIcon={<ShieldCheck className="h-3.5 w-3.5 text-amber-600" />}
+              >
+                Admin
+              </Button>
+            )}
+
             {currentMode === 'seeker' ? (
               <>
-                <div className="hidden xl:flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600 border border-slate-200">
-                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-                  <span>Verified Portal</span>
-                </div>
+                {!isAuthChecking && !user ? (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleTabClick('login')}
+                    leftIcon={<LogIn className="h-3.5 w-3.5" />}
+                  >
+                    Sign In
+                  </Button>
+                ) : (
+                  user && (
+                    <button
+                      onClick={() => handleTabClick('profile')}
+                      className="hidden xl:flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 border border-slate-200 hover:bg-slate-200 transition-colors"
+                    >
+                      <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                      <span>{profile?.full_name || user.email?.split('@')[0]}</span>
+                    </button>
+                  )
+                )}
 
-                {hasOwnerRole ? (
-                  /* User already activated owner mode -> can toggle directly */
+                {canUseOwnerMode ? (
                   <Button
                     size="sm"
                     variant="outline"
@@ -181,11 +216,10 @@ export const Header: React.FC<HeaderProps> = ({
                     Switch to Owner Mode
                   </Button>
                 ) : (
-                  /* First time -> List your property opens activation modal */
                   <Button
                     size="sm"
                     variant="primary"
-                    onClick={onOpenOwnerActivation}
+                    onClick={user ? onOpenOwnerActivation : () => handleTabClick('login')}
                     leftIcon={<PlusCircle className="h-3.5 w-3.5" />}
                   >
                     List your property
@@ -193,17 +227,14 @@ export const Header: React.FC<HeaderProps> = ({
                 )}
               </>
             ) : (
-              /* Owner Mode Right Actions */
-              <div className="flex items-center gap-2">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => onToggleMode('seeker')}
-                  leftIcon={<Compass className="h-3.5 w-3.5 text-brand-600" />}
-                >
-                  Switch to Seeker Mode
-                </Button>
-              </div>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => onToggleMode('seeker')}
+                leftIcon={<Compass className="h-3.5 w-3.5 text-brand-600" />}
+              >
+                Switch to Seeker Mode
+              </Button>
             )}
           </div>
 
@@ -266,8 +297,20 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
 
             <div className="mt-4 pt-3 border-t border-slate-100 flex flex-col gap-2 px-2">
+              {!user && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  fullWidth
+                  onClick={() => handleTabClick('login')}
+                  leftIcon={<LogIn className="h-4 w-4" />}
+                >
+                  Sign In / Register
+                </Button>
+              )}
+
               {currentMode === 'seeker' ? (
-                hasOwnerRole ? (
+                canUseOwnerMode ? (
                   <Button
                     size="sm"
                     variant="outline"
@@ -286,7 +329,11 @@ export const Header: React.FC<HeaderProps> = ({
                     variant="primary"
                     fullWidth
                     onClick={() => {
-                      onOpenOwnerActivation();
+                      if (user) {
+                        onOpenOwnerActivation();
+                      } else {
+                        handleTabClick('login');
+                      }
                       setMobileMenuOpen(false);
                     }}
                     leftIcon={<PlusCircle className="h-4 w-4" />}

@@ -47,11 +47,10 @@ export const OwnerActivationModal: React.FC<OwnerActivationModalProps> = ({
             <Badge variant="info">Owner Onboarding</Badge>
           </div>
           <h2 className="text-xl sm:text-2xl font-bold text-navy-900">
-            Activate Your Owner Workspace
+            Owner Verification Required
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Switch from browsing to listing. Manage your real estate with PropSpace's
-            granular inventory engine using the same account.
+            New PropSpace accounts start in <strong>Seeker</strong> role. Owner permissions and property publishing are unlocked once an administrator approves your owner verification.
           </p>
         </div>
 
@@ -107,7 +106,7 @@ export const OwnerActivationModal: React.FC<OwnerActivationModalProps> = ({
             fullWidth
             className="sm:w-auto"
           >
-            Activate Owner Workspace
+            Check Role & Verification in Profile
           </Button>
         </div>
       </div>

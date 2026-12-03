@@ -1,6 +1,17 @@
 export type AppMode = 'seeker' | 'owner';
 
-export type SeekerTab = 'home' | 'explore' | 'roommates' | 'messages' | 'profile';
+export type SeekerTab =
+  | 'home'
+  | 'explore'
+  | 'roommates'
+  | 'messages'
+  | 'profile'
+  | 'login'
+  | 'register'
+  | 'forgot-password'
+  | 'reset-password'
+  | 'admin';
+
 export type OwnerTab = 'dashboard' | 'properties' | 'add-property' | 'inquiries';
 
 export type NavigationTab = SeekerTab | OwnerTab;
