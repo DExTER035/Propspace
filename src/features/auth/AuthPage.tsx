@@ -177,8 +177,8 @@ export const AuthPage: React.FC<AuthPageProps> = ({
   };
 
   return (
-    <Container size="sm" className="py-10 sm:py-14">
-      <Card className="mx-auto max-w-md p-6 sm:p-8 border-slate-200 shadow-md space-y-6">
+    <Container size="sm" className="py-8">
+      <Card className="mx-auto max-w-md p-6 sm:p-8 border-slate-200 shadow-lg space-y-6 bg-white">
         {/* Header */}
         <div className="text-center space-y-2">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
@@ -443,7 +443,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
         )}
 
         {/* Footer Switch Links */}
-        <div className="pt-2 border-t border-slate-100 text-center text-xs text-slate-500">
+        <div className="pt-2 border-t border-slate-100 text-center text-xs text-slate-500 space-y-2">
           {view === 'login' && (
             <p>
               Don&apos;t have an account?{' '}
@@ -480,6 +480,15 @@ export const AuthPage: React.FC<AuthPageProps> = ({
               </button>
             </p>
           )}
+          <p>
+            <button
+              type="button"
+              onClick={() => onNavigate('home')}
+              className="text-slate-400 hover:text-slate-600 font-medium"
+            >
+              &larr; Back to PropSpace Home
+            </button>
+          </p>
         </div>
       </Card>
     </Container>

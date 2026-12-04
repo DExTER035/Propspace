@@ -12,18 +12,22 @@ import {
   Calendar,
 } from 'lucide-react';
 import { PropertyListing, PropertySubUnit } from '../../types/property';
+import { useAuth } from '../../features/auth/AuthContext';
 import { Badge } from './Badge';
 import { Button } from './Button';
 
 export interface PropertyDetailModalProps {
   property: PropertyListing | null;
   onClose: () => void;
+  onRequireSignIn?: () => void;
 }
 
 export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
   property,
   onClose,
+  onRequireSignIn,
 }) => {
+  const { user, isDemoGuest } = useAuth();
   const [selectedSubUnit, setSelectedSubUnit] = useState<PropertySubUnit | null>(null);
   const [inquirySent, setInquirySent] = useState(false);
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
@@ -258,7 +262,31 @@ export const PropertyDetailModal: React.FC<PropertyDetailModalProps> = ({
               </div>
             </div>
 
-            {inquirySent ? (
+            {!user ? (
+              <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 space-y-2.5">
+                <p className="text-xs font-bold text-amber-900">
+                  {isDemoGuest
+                    ? 'Demo Preview — Enquiries Disabled'
+                    : 'Sign In Required to Send Enquiries'}
+                </p>
+                <p className="text-xs text-amber-800">
+                  Guests can inspect property structures and unit availability, but saving properties and sending enquiries require an authenticated PropSpace account.
+                </p>
+                {onRequireSignIn && (
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="sm"
+                    onClick={() => {
+                      onClose();
+                      onRequireSignIn();
+                    }}
+                  >
+                    {isDemoGuest ? 'Exit Demo & Sign In' : 'Sign In / Register'}
+                  </Button>
+                )}
+              </div>
+            ) : inquirySent ? (
               <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-4 text-center space-y-1">
                 <p className="text-sm font-bold text-emerald-800">
                   Inquiry Dispatched to {property.ownerName}!

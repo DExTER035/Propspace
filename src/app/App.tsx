@@ -21,7 +21,7 @@ import { ProfilePage } from '../features/auth/ProfilePage';
 import { ProtectedRoute } from '../features/auth/ProtectedRoute';
 
 export const App: React.FC = () => {
-  const { user, profile, isPasswordRecovery } = useAuth();
+  const { user, profile, isPasswordRecovery, signOut } = useAuth();
 
   // UI preference only (NOT an authorization check)
   const [currentMode, setCurrentMode] = useState<AppMode>(() => {
@@ -101,6 +101,7 @@ export const App: React.FC = () => {
         localStorage.setItem('propspace_mode', 'seeker');
         if (
           hash === 'explore' ||
+          hash === 'builder-preview' ||
           hash === 'roommates' ||
           hash === 'messages' ||
           hash === 'profile' ||
@@ -154,6 +155,17 @@ export const App: React.FC = () => {
     setIsActivationModalOpen(false);
     handleNavigate('profile');
   };
+
+  const handleExitDemoGuest = async () => {
+    await signOut();
+    handleNavigate('login');
+  };
+
+  const isAuthRoute =
+    activeTab === 'login' ||
+    activeTab === 'register' ||
+    activeTab === 'forgot-password' ||
+    activeTab === 'reset-password';
 
   const handleNavigate = (tab: NavigationTab | string) => {
     const typedTab = tab as NavigationTab;
@@ -240,7 +252,9 @@ export const App: React.FC = () => {
       onNavigate={handleNavigate}
       onToggleMode={handleToggleMode}
       onOpenOwnerActivation={() => setIsActivationModalOpen(true)}
+      onExitDemoGuest={handleExitDemoGuest}
       hasOwnerRole={Boolean(hasOwnerRole)}
+      hideChrome={isAuthRoute}
     >
       {/* ============================================================== */}
       {/* SEEKER & PUBLIC ROUTES                                         */}
@@ -265,6 +279,15 @@ export const App: React.FC = () => {
             />
           )}
 
+          {activeTab === 'builder-preview' && (
+            <DynamicPropertyBuilder
+              previewMode
+              onSaveProperty={handleSaveProperty}
+              onCancel={() => handleNavigate('home')}
+              onSignInRedirect={handleExitDemoGuest}
+            />
+          )}
+
           {(activeTab === 'login' ||
             activeTab === 'register' ||
             activeTab === 'forgot-password' ||
@@ -277,7 +300,6 @@ export const App: React.FC = () => {
 
           {activeTab === 'roommates' && (
             <ProtectedRoute
-              allowDemoGuest
               onRedirectLogin={() => handleNavigate('login')}
               onRedirectHome={() => handleNavigate('home')}
             >
@@ -301,7 +323,6 @@ export const App: React.FC = () => {
 
           {activeTab === 'messages' && (
             <ProtectedRoute
-              allowDemoGuest
               onRedirectLogin={() => handleNavigate('login')}
               onRedirectHome={() => handleNavigate('home')}
             >
@@ -412,6 +433,7 @@ export const App: React.FC = () => {
       <PropertyDetailModal
         property={selectedProperty}
         onClose={() => setSelectedProperty(null)}
+        onRequireSignIn={handleExitDemoGuest}
       />
 
       <OwnerActivationModal

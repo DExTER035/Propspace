@@ -3,6 +3,7 @@ export type AppMode = 'seeker' | 'owner';
 export type SeekerTab =
   | 'home'
   | 'explore'
+  | 'builder-preview'
   | 'roommates'
   | 'messages'
   | 'profile'

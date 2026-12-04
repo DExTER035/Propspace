@@ -75,7 +75,11 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
               size="sm"
               onClick={async () => {
                 await signOut();
-                onNavigateHome();
+                if (onNavigateLogin) {
+                  onNavigateLogin();
+                } else {
+                  onNavigateHome();
+                }
               }}
               leftIcon={<LogOut className="h-4 w-4 text-rose-600" />}
             >

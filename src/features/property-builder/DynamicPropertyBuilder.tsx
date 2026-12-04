@@ -31,11 +31,15 @@ import { Badge } from '../../components/ui/Badge';
 export interface DynamicPropertyBuilderProps {
   onSaveProperty: (newProperty: PropertyListing) => void;
   onCancel: () => void;
+  previewMode?: boolean;
+  onSignInRedirect?: () => void;
 }
 
 export const DynamicPropertyBuilder: React.FC<DynamicPropertyBuilderProps> = ({
   onSaveProperty,
   onCancel,
+  previewMode = false,
+  onSignInRedirect,
 }) => {
   const [currentStep, setCurrentStep] = useState<number>(1);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -152,6 +156,7 @@ export const DynamicPropertyBuilder: React.FC<DynamicPropertyBuilderProps> = ({
 
   // Step 5 Save
   const handleFinalSave = () => {
+    if (previewMode) return;
     const newProperty = buildFinalProperty(formData, 'Ramesh Sundaram');
     onSaveProperty(newProperty);
   };
@@ -226,7 +231,9 @@ export const DynamicPropertyBuilder: React.FC<DynamicPropertyBuilderProps> = ({
               <h1 className="text-2xl sm:text-3xl font-extrabold text-navy-900 tracking-tight">
                 Dynamic Property Builder
               </h1>
-              <Badge variant="info">Stage 2</Badge>
+              <Badge variant={previewMode ? 'warning' : 'info'}>
+                {previewMode ? 'Demo Preview Only' : 'Stage 2'}
+              </Badge>
             </div>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
               Configure hierarchical real estate models: PGs (Floors $\rightarrow$ Rooms $\rightarrow$ Beds),
@@ -1002,13 +1009,31 @@ export const DynamicPropertyBuilder: React.FC<DynamicPropertyBuilderProps> = ({
               </div>
 
               {/* Actions */}
+              {previewMode && (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900 space-y-1">
+                  <p className="font-bold">Demo Preview Mode — Saving & Publishing Disabled</p>
+                  <p>
+                    You can explore all 5 builder steps with sample configuration, but publishing properties requires a verified Owner account.
+                  </p>
+                </div>
+              )}
+
               <div className="flex items-center justify-between pt-4 border-t border-slate-100">
                 <Button variant="outline" onClick={() => setCurrentStep(4)} leftIcon={<ArrowLeft className="h-4 w-4" />}>
                   Back: Amenities
                 </Button>
-                <Button variant="primary" onClick={handleFinalSave} leftIcon={<Sparkles className="h-4 w-4" />}>
-                  Save & Publish to Inventory
-                </Button>
+                {previewMode ? (
+                  <Button
+                    variant="primary"
+                    onClick={onSignInRedirect || onCancel}
+                  >
+                    Exit Demo & Sign In to Publish
+                  </Button>
+                ) : (
+                  <Button variant="primary" onClick={handleFinalSave} leftIcon={<Sparkles className="h-4 w-4" />}>
+                    Save & Publish to Inventory
+                  </Button>
+                )}
               </div>
             </Card>
           </div>
