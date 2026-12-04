@@ -117,7 +117,11 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
 
   const handleSignOut = async () => {
     await signOut();
-    onNavigateHome();
+    if (onNavigateLogin) {
+      onNavigateLogin();
+    } else {
+      onNavigateHome();
+    }
   };
 
   const roleBadgeVariant =

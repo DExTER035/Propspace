@@ -59,7 +59,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
   // Redirect already authenticated users or active demo guests away from login/register unless resetting password
   useEffect(() => {
     if ((user || isDemoGuest) && !isPasswordRecovery && (view === 'login' || view === 'register')) {
-      onNavigate('profile');
+      onNavigate('home');
     }
   }, [user, isDemoGuest, isPasswordRecovery, view, onNavigate]);
 
@@ -84,7 +84,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
       return;
     }
 
-    onNavigate('profile');
+    onNavigate('home');
   };
 
   const handleRegister = async (e: React.FormEvent) => {
@@ -113,7 +113,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
       setPassword('');
       setConfirmPassword('');
     } else {
-      onNavigate('profile');
+      onNavigate('home');
     }
   };
 
@@ -156,8 +156,8 @@ export const AuthPage: React.FC<AuthPageProps> = ({
     }
 
     clearPasswordRecovery();
-    setSuccessMessage('Password updated successfully. Redirecting to your profile...');
-    setTimeout(() => onNavigate('profile'), 1200);
+    setSuccessMessage('Password updated successfully. Redirecting to PropSpace...');
+    setTimeout(() => onNavigate('home'), 1200);
   };
 
   const handleGoogleSignIn = async () => {
@@ -480,15 +480,6 @@ export const AuthPage: React.FC<AuthPageProps> = ({
               </button>
             </p>
           )}
-          <p>
-            <button
-              type="button"
-              onClick={() => onNavigate('home')}
-              className="text-slate-400 hover:text-slate-600 font-medium"
-            >
-              &larr; Back to PropSpace Home
-            </button>
-          </p>
         </div>
       </Card>
     </Container>

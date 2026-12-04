@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { MessageSquare, Users, ShieldCheck } from 'lucide-react';
+import { MessageSquare, Users, ShieldCheck, Loader2 } from 'lucide-react';
 import { AppMode, NavigationTab } from '../types/navigation';
 import { PropertyCategory, PropertyListing, OccupancyStatus } from '../types/property';
 import { SAMPLE_PROPERTIES } from '../features/discovery/data/sampleProperties';
@@ -21,7 +21,7 @@ import { ProfilePage } from '../features/auth/ProfilePage';
 import { ProtectedRoute } from '../features/auth/ProtectedRoute';
 
 export const App: React.FC = () => {
-  const { user, profile, isPasswordRecovery, signOut } = useAuth();
+  const { user, profile, isDemoGuest, isAuthChecking, isPasswordRecovery, signOut } = useAuth();
 
   // UI preference only (NOT an authorization check)
   const [currentMode, setCurrentMode] = useState<AppMode>(() => {
@@ -167,6 +167,29 @@ export const App: React.FC = () => {
     activeTab === 'forgot-password' ||
     activeTab === 'reset-password';
 
+  // Enforce entry gate once session restoration finishes
+  useEffect(() => {
+    if (isAuthChecking) return;
+
+    const rawHash = window.location.hash;
+    const isOAuthOrRecoveryCallback =
+      rawHash.includes('access_token=') ||
+      rawHash.includes('type=recovery') ||
+      window.location.search.includes('code=');
+
+    if (isPasswordRecovery || rawHash.includes('type=recovery')) {
+      setCurrentMode('seeker');
+      setActiveTab('reset-password');
+      return;
+    }
+
+    if (!user && !isDemoGuest && !isAuthRoute && !isOAuthOrRecoveryCallback) {
+      setCurrentMode('seeker');
+      setActiveTab('login');
+      window.location.hash = '#/login';
+    }
+  }, [isAuthChecking, user, isDemoGuest, isAuthRoute, isPasswordRecovery]);
+
   const handleNavigate = (tab: NavigationTab | string) => {
     const typedTab = tab as NavigationTab;
     setActiveTab(typedTab);
@@ -244,6 +267,16 @@ export const App: React.FC = () => {
       return updated;
     });
   };
+
+  // Prevent Home or protected screens from flashing before Supabase session restoration completes
+  if (isAuthChecking) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 text-slate-600 gap-3">
+        <Loader2 className="h-8 w-8 animate-spin text-brand-600" />
+        <p className="text-sm font-medium">Loading PropSpace...</p>
+      </div>
+    );
+  }
 
   return (
     <AppShell
